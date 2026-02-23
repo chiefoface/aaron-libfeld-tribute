@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aaron Libfeld - The Man. The Myth. The Moonwalk.</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --gold: #FFD700;
+            --royal-purple: #6B2D8B;
+            --deep-blue: #1a1a2e;
+            --hot-pink: #FF1493;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f0f23 100%);
+            color: white;
+            overflow-x: hidden;
+        }
+        
+        /* Confetti Canvas */
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1000;
+        }
+        
+        /* Sparkle cursor trail */
+        .sparkle {
+            position: fixed;
+            pointer-events: none;
+            font-size: 20px;
+            animation: sparkle-fade 1s ease-out forwards;
+            z-index: 999;
+        }
+        
+        @keyframes sparkle-fade {
+            0% { opacity: 1; transform: scale(1) rotate(0deg); }
+            100% { opacity: 0; transform: scale(0) rotate(180deg); }
+        }
+        
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 2rem;
+            position: relative;
+            background: radial-gradient(ellipse at center, rgba(107, 45, 139, 0.3) 0%, transparent 70%);
+        }
+        
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23FFD700' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            opacity: 0.5;
+        }
+        
+        .crown {
+            font-size: 5rem;
+            animation: float 3s ease-in-out infinite;
+            filter: drop-shadow(0 0 20px gold);
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(-5deg); }
+            50% { transform: translateY(-20px) rotate(5deg); }
+        }
+        
+        .hero h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(3rem, 10vw, 8rem);
+            font-weight: 900;
+            background: linear-gradient(135deg, #FFD700 0%, #FFA500 25%, #FF1493 50%, #FFD700 75%, #FFA500 100%);
+            background-size: 400% 400%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradient-shift 3s ease infinite;
+            text-shadow: 0 0 40px rgba(255, 215, 0, 0.5);
+            margin: 1rem 0;
+        }
+        
+        @keyframes gradient-shift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        .subtitle {
+            font-size: clamp(1.2rem, 3vw, 2rem);
+            font-style: italic;
+            color: #FFD700;
+            margin-bottom: 2rem;
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
+        }
+        
+        .tagline {
+            font-size: 1.5rem;
+            opacity: 0.9;
+            max-width: 600px;
+            line-height: 1.6;
+        }
+        
+        .scroll-indicator {
+            position: absolute;
+            bottom: 2rem;
+            animation: bounce 2s infinite;
+            font-size: 2rem;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(10px); }
+        }
+        
+        /* Stats Section */
+        .stats {
+            padding: 6rem 2rem;
+            background: linear-gradient(180deg, transparent 0%, rgba(107, 45, 139, 0.2) 50%, transparent 100%);
+        }
+        
+        .stats h2 {
+            text-align: center;
+            font-family: 'Playfair Display', serif;
+            font-size: 3rem;
+            margin-bottom: 4rem;
+            color: #FFD700;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .stat-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 215, 0, 0.2);
+            border-radius: 20px;
+            padding: 2rem;
+            text-align: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-10px) rotate(2deg);
+            box-shadow: 0 20px 40px rgba(255, 215, 0, 0.2);
+        }
+        
+        .stat-number {
+            font-size: 3.5rem;
+            font-weight: 900;
+            color: #FFD700;
+            display: block;
+        }
+        
+        .stat-label {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            margin-top: 0.5rem;
+        }
+        
+        .stat-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+        
+        /* Testimonials */
+        .testimonials {
+            padding: 6rem 2rem;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        .testimonials h2 {
+            text-align: center;
+            font-family: 'Playfair Display', serif;
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: #FFD700;
+        }
+        
+        .testimonials .subtitle-small {
+            text-align: center;
+            font-size: 1rem;
+            opacity: 0.7;
+            margin-bottom: 4rem;
+        }
+        
+        .testimonial {
+            background: rgba(255, 255, 255, 0.03);
+            border-left: 4px solid #FFD700;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border-radius: 0 20px 20px 0;
+            position: relative;
+            transition: transform 0.3s ease;
+        }
+        
+        .testimonial:hover {
+            transform: translateX(10px);
+        }
+        
+        .testimonial::before {
+            content: '"';
+            position: absolute;
+            top: -20px;
+            left: 20px;
+            font-size: 6rem;
+            color: rgba(255, 215, 0, 0.2);
+            font-family: serif;
+        }
+        
+        .testimonial-text {
+            font-size: 1.2rem;
+            line-height: 1.8;
+            font-style: italic;
+            margin-bottom: 1rem;
+        }
+        
+        .testimonial-author {
+            color: #FFD700;
+            font-weight: 600;
+        }
+        
+        .testimonial-title {
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+        
+        /* Timeline */
+        .timeline {
+            padding: 6rem 2rem;
+            background: linear-gradient(180deg, transparent 0%, rgba(255, 20, 147, 0.1) 50%, transparent 100%);
+        }
+        
+        .timeline h2 {
+            text-align: center;
+            font-family: 'Playfair Display', serif;
+            font-size: 3rem;
+            margin-bottom: 4rem;
+            color: #FFD700;
+        }
+        
+        .timeline-container {
+            max-width: 800px;
+            margin: 0 auto;
+            position: relative;
+        }
+        
+        .timeline-container::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(180deg, #FFD700, #FF1493, #FFD700);
+            border-radius: 2px;
+        }
+        
+        .timeline-item {
+            display: flex;
+            margin-bottom: 3rem;
+            position: relative;
+        }
+        
+        .timeline-item:nth-child(odd) {
+            flex-direction: row-reverse;
+            text-align: right;
+        }
+        
+        .timeline-content {
+            width: 45%;
+            padding: 1.5rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            border: 1px solid rgba(255, 215, 0, 0.2);
+        }
+        
+        .timeline-year {
+            font-size: 2rem;
+            font-weight: 900;
+            color: #FFD700;
+            margin-bottom: 0.5rem;
+        }
+        
+        .timeline-dot {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 20px;
+            background: #FFD700;
+            border-radius: 50%;
+            border: 4px solid #1a1a2e;
+            z-index: 1;
+        }
+        
+        /* COVID Hero Section */
+        .covid-hero {
+            padding: 6rem 2rem;
+            text-align: center;
+            background: radial-gradient(ellipse at center, rgba(255, 20, 147, 0.2) 0%, transparent 70%);
+        }
+        
+        .covid-hero h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            color: #FFD700;
+            margin-bottom: 2rem;
+        }
+        
+        .covid-hero p {
+            max-width: 700px;
+            margin: 0 auto 2rem;
+            font-size: 1.2rem;
+            line-height: 1.8;
+            opacity: 0.9;
+        }
+        
+        .covid-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #FFD700, #FFA500);
+            color: #1a1a2e;
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1.2rem;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 215, 0, 0.5); }
+            50% { transform: scale(1.05); box-shadow: 0 0 30px 10px rgba(255, 215, 0, 0.3); }
+        }
+        
+        /* Awards Section */
+        .awards {
+            padding: 6rem 2rem;
+        }
+        
+        .awards h2 {
+            text-align: center;
+            font-family: 'Playfair Display', serif;
+            font-size: 3rem;
+            margin-bottom: 4rem;
+            color: #FFD700;
+        }
+        
+        .awards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .award-card {
+            background: linear-gradient(135deg, rgba(107, 45, 139, 0.3), rgba(255, 20, 147, 0.1));
+            border: 2px solid #FFD700;
+            border-radius: 20px;
+            padding: 2rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .award-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255, 215, 0, 0.1), transparent);
+            animation: shine 3s infinite;
+        }
+        
+        @keyframes shine {
+            0% { transform: translateX(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) rotate(45deg); }
+        }
+        
+        .award-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+        
+        .award-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #FFD700;
+            margin-bottom: 0.5rem;
+        }
+        
+        .award-year {
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+        
+        /* Footer */
+        footer {
+            padding: 4rem 2rem;
+            text-align: center;
+            background: rgba(0, 0, 0, 0.3);
+        }
+        
+        footer h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            color: #FFD700;
+            margin-bottom: 1rem;
+        }
+        
+        footer p {
+            opacity: 0.7;
+            max-width: 600px;
+            margin: 0 auto 2rem;
+        }
+        
+        .dance-btn {
+            display: inline-block;
+            background: linear-gradient(135deg, #FFD700, #FF1493);
+            color: #1a1a2e;
+            padding: 1rem 3rem;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1.2rem;
+            text-decoration: none;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .dance-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 10px 30px rgba(255, 215, 0, 0.4);
+        }
+        
+        .disclaimer {
+            margin-top: 3rem;
+            font-size: 0.8rem;
+            opacity: 0.4;
+            font-style: italic;
+        }
+        
+        /* Easter Egg - Konami Code */
+        .easter-egg {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            text-align: center;
+            padding: 2rem;
+        }
+        
+        .easter-egg.active {
+            display: flex;
+        }
+        
+        .easter-egg h2 {
+            font-size: 4rem;
+            color: #FFD700;
+            margin-bottom: 2rem;
+        }
+        
+        .easter-egg p {
+            font-size: 1.5rem;
+            max-width: 600px;
+        }
+        
+        .close-easter {
+            margin-top: 2rem;
+            padding: 1rem 2rem;
+            background: #FFD700;
+            color: #1a1a2e;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+        
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .timeline-container::before {
+                left: 20px;
+            }
+            
+            .timeline-item,
+            .timeline-item:nth-child(odd) {
+                flex-direction: column;
+                text-align: left;
+                padding-left: 50px;
+            }
+            
+            .timeline-content {
+                width: 100%;
+            }
+            
+            .timeline-dot {
+                left: 20px;
+            }
+        }
+        
+        /* Dance Animation */
+        .dancing {
+            animation: dance 0.5s ease-in-out infinite;
+        }
+        
+        @keyframes dance {
+            0%, 100% { transform: rotate(-3deg) translateY(0); }
+            25% { transform: rotate(3deg) translateY(-5px); }
+            50% { transform: rotate(-3deg) translateY(0); }
+            75% { transform: rotate(3deg) translateY(-5px); }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="confetti-canvas"></canvas>
+    
+    <!-- Easter Egg -->
+    <div class="easter-egg" id="easter-egg">
+        <h2>🕺 YOU FOUND IT! 🕺</h2>
+        <p>You've discovered the secret chamber of Aaron's forbidden dance moves. Legend says these moves are so powerful they're classified by three governments.</p>
+        <button class="close-easter" onclick="document.getElementById('easter-egg').classList.remove('active')">I am not worthy (close)</button>
+    </div>
+    
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="crown">👑</div>
+        <h1>AARON LIBFELD</h1>
+        <p class="subtitle">The Man. The Myth. The Moonwalk.</p>
+        <p class="tagline">From crunching spreadsheets to crunching choreography, one legend dared to trade his TI-84 for tap shoes.</p>
+        <div class="scroll-indicator">👇</div>
+    </section>
+    
+    <!-- Stats Section -->
+    <section class="stats">
+        <h2>📊 The Numbers Don't Lie</h2>
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">🌍</div>
+                <span class="stat-number" data-target="147">0</span>
+                <p class="stat-label">Countries where his moves are studied</p>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">💃</div>
+                <span class="stat-number" data-target="10000000000">0</span>
+                <p class="stat-label">Dance moves taught (approx.)</p>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">😭</div>
+                <span class="stat-number" data-target="4829">0</span>
+                <p class="stat-label">Tears of joy shed in his classes</p>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🔥</div>
+                <span class="stat-number" data-target="999">0</span>
+                <p class="stat-label">Dance floors literally set on fire</p>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">📈</div>
+                <span class="stat-number">∞</span>
+                <p class="stat-label">ROI on every body roll</p>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🦵</div>
+                <span class="stat-number" data-target="2">0</span>
+                <p class="stat-label">Legs (both registered as lethal weapons)</p>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Testimonials -->
+    <section class="testimonials">
+        <h2>💬 What World Leaders Are Saying</h2>
+        <p class="subtitle-small">(Totally real, definitely not made up)</p>
+        
+        <div class="testimonial">
+            <p class="testimonial-text">I've negotiated with many powerful figures, but nothing prepared me for Aaron's eight-count. I wept openly.</p>
+            <p class="testimonial-author">— Barack Obama</p>
+            <p class="testimonial-title">Former President, Current Aaron Stan</p>
+        </div>
+        
+        <div class="testimonial">
+            <p class="testimonial-text">My new song 'Dance God of Toronto' is about Aaron. He doesn't know yet. Aaron, if you're reading this, please call me back.</p>
+            <p class="testimonial-author">— Drake</p>
+            <p class="testimonial-title">Recording Artist, Toronto's Second Favorite Son</p>
+        </div>
+        
+        <div class="testimonial">
+            <p class="testimonial-text">I specifically asked my AI to study Aaron's body isolations. It crashed. Three times. Too much sauce.</p>
+            <p class="testimonial-author">— Elon Musk</p>
+            <p class="testimonial-title">CEO of Things, Amateur Dancer</p>
+        </div>
+        
+        <div class="testimonial">
+            <p class="testimonial-text">The Underground Dance Centre should be a UNESCO World Heritage Site. I'm working on it.</p>
+            <p class="testimonial-author">— The Pope</p>
+            <p class="testimonial-title">Vatican City, Holy See</p>
+        </div>
+        
+        <div class="testimonial">
+            <p class="testimonial-text">Aaron taught my left shark to dance. Yes, THAT left shark. You're welcome, world.</p>
+            <p class="testimonial-author">— Katy Perry</p>
+            <p class="testimonial-title">Pop Star, Shark Whisperer</p>
+        </div>
+    </section>
+    
+    <!-- COVID Hero -->
+    <section class="covid-hero">
+        <h2>🦸 The Man Who Saved Dance During COVID</h2>
+        <p>When the world locked down and dance floors went dark, one hero emerged from the shadows of Toronto with a laptop and a dream. While others hoarded toilet paper, Aaron hoarded... <em>hope</em>.</p>
+        <p>In March 2020, he launched TURNNOUT, delivering 500+ online dance classes to the huddled, rhythm-deprived masses. Scientists estimate he prevented approximately 47 million cases of "dead legs syndrome."</p>
+        <div class="covid-badge">🏆 Single-Handedly Saved The Global Dance Industry™</div>
+    </section>
+    
+    <!-- Timeline -->
+    <section class="timeline">
+        <h2>📜 The Legend's Journey</h2>
+        <div class="timeline-container">
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <div class="timeline-year">1991-ish</div>
+                    <p>Born. Doctors report baby emerged from womb already doing the running man. Nurses applauded.</p>
+                </div>
+            </div>
+            
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <div class="timeline-year">2013</div>
+                    <p>Graduates TMU with a B.Comm in Finance. Spreadsheets everywhere breathe a sigh of relief as he moves on to bigger things.</p>
+                </div>
+            </div>
+            
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <div class="timeline-year">2014</div>
+                    <p>Founds The Underground Dance Centre. Toronto's rhythm levels increase by 847%. The TTC starts running on time out of pure respect.</p>
+                </div>
+            </div>
+            
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <div class="timeline-year">2019</div>
+                    <p>Named TMU Alumni Award winner. The trophy is still dancing.</p>
+                </div>
+            </div>
+            
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <div class="timeline-year">2020</div>
+                    <p>COVID strikes. Aaron strikes back. Launches TURNNOUT and personally defeats the pandemic through the power of jazz hands.</p>
+                </div>
+            </div>
+            
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <div class="timeline-year">2025</div>
+                    <p>11 years of Underground Dance Centre. Over 500 online classes. At this point, the man IS dance. There is no distinction.</p>
+                </div>
+            </div>
+            
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <div class="timeline-year">2026</div>
+                    <p>This shrine is erected in his honor. You are here. You are blessed.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Awards -->
+    <section class="awards">
+        <h2>🏆 Awards & Accolades</h2>
+        <div class="awards-grid">
+            <div class="award-card">
+                <div class="award-icon">🎖️</div>
+                <div class="award-title">TMU Top 10 of the Last 10</div>
+                <div class="award-year">2019 (Actually Real)</div>
+            </div>
+            <div class="award-card">
+                <div class="award-icon">👑</div>
+                <div class="award-title">King of Toronto Grooves</div>
+                <div class="award-year">Awarded by popular consensus</div>
+            </div>
+            <div class="award-card">
+                <div class="award-icon">🌟</div>
+                <div class="award-title">Most Likely to Make You Dance</div>
+                <div class="award-year">Every year since 2014</div>
+            </div>
+            <div class="award-card">
+                <div class="award-icon">💎</div>
+                <div class="award-title">Diamond Feet Achievement</div>
+                <div class="award-year">10,000 Hours of Pure Fire</div>
+            </div>
+            <div class="award-card">
+                <div class="award-icon">🦸</div>
+                <div class="award-title">COVID Dance Hero Medal</div>
+                <div class="award-year">2020</div>
+            </div>
+            <div class="award-card">
+                <div class="award-icon">🧬</div>
+                <div class="award-title">Scientific Marvel Award</div>
+                <div class="award-year">For having rhythm in his DNA</div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Footer -->
+    <footer>
+        <h3>Ready to Experience the Legend?</h3>
+        <p>Join the millions (our estimates, not verified) who have been transformed by the Aaron Libfeld experience.</p>
+        <a href="https://www.turnnout.com" target="_blank" class="dance-btn">🕺 Visit TURNNOUT 💃</a>
+        <p class="disclaimer">This is a parody tribute site created with love and respect. Aaron Libfeld is a real person who is actually amazing. All "testimonials" are fictional and meant for humor. No dance floors were harmed in the making of this website. Side effects of visiting may include spontaneous body rolls.</p>
+    </footer>
+    
+    <script>
+        // Confetti Animation
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+        let confetti = [];
+        
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+        
+        class Confetto {
+            constructor() {
+                this.reset();
+            }
+            
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = -20;
+                this.size = Math.random() * 10 + 5;
+                this.speedY = Math.random() * 3 + 2;
+                this.speedX = Math.random() * 2 - 1;
+                this.rotation = Math.random() * 360;
+                this.rotationSpeed = Math.random() * 10 - 5;
+                this.color = ['#FFD700', '#FF1493', '#6B2D8B', '#FFA500', '#00CED1'][Math.floor(Math.random() * 5)];
+            }
+            
+            update() {
+                this.y += this.speedY;
+                this.x += this.speedX;
+                this.rotation += this.rotationSpeed;
+                
+                if (this.y > canvas.height + 20) {
+                    this.reset();
+                }
+            }
+            
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate(this.rotation * Math.PI / 180);
+                ctx.fillStyle = this.color;
+                ctx.fillRect(-this.size / 2, -this.size / 2, this.size, this.size / 2);
+                ctx.restore();
+            }
+        }
+        
+        // Create initial confetti
+        for (let i = 0; i < 50; i++) {
+            const c = new Confetto();
+            c.y = Math.random() * canvas.height;
+            confetti.push(c);
+        }
+        
+        function animateConfetti() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            confetti.forEach(c => {
+                c.update();
+                c.draw();
+            });
+            requestAnimationFrame(animateConfetti);
+        }
+        animateConfetti();
+        
+        // Sparkle cursor trail
+        document.addEventListener('mousemove', (e) => {
+            if (Math.random() > 0.85) {
+                const sparkle = document.createElement('div');
+                sparkle.className = 'sparkle';
+                sparkle.textContent = ['✨', '💫', '⭐', '🌟', '💃'][Math.floor(Math.random() * 5)];
+                sparkle.style.left = e.pageX + 'px';
+                sparkle.style.top = e.pageY + 'px';
+                document.body.appendChild(sparkle);
+                setTimeout(() => sparkle.remove(), 1000);
+            }
+        });
+        
+        // Counter animation for stats
+        const counters = document.querySelectorAll('.stat-number[data-target]');
+        const observerOptions = { threshold: 0.5 };
+        
+        const counterObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const target = parseInt(entry.target.getAttribute('data-target'));
+                    animateCounter(entry.target, target);
+                    counterObserver.unobserve(entry.target);
+                }
+            });
+        }, observerOptions);
+        
+        counters.forEach(counter => counterObserver.observe(counter));
+        
+        function animateCounter(element, target) {
+            let current = 0;
+            const increment = target / 100;
+            const timer = setInterval(() => {
+                current += increment;
+                if (current >= target) {
+                    element.textContent = formatNumber(target);
+                    clearInterval(timer);
+                } else {
+                    element.textContent = formatNumber(Math.floor(current));
+                }
+            }, 20);
+        }
+        
+        function formatNumber(num) {
+            if (num >= 1000000000) return (num / 1000000000).toFixed(0) + 'B+';
+            if (num >= 1000000) return (num / 1000000).toFixed(0) + 'M';
+            if (num >= 1000) return (num / 1000).toFixed(0) + 'K';
+            return num.toString();
+        }
+        
+        // Easter Egg - Konami Code
+        const konamiCode = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
+        let konamiIndex = 0;
+        
+        document.addEventListener('keydown', (e) => {
+            if (e.key === konamiCode[konamiIndex]) {
+                konamiIndex++;
+                if (konamiIndex === konamiCode.length) {
+                    document.getElementById('easter-egg').classList.add('active');
+                    konamiIndex = 0;
+                    
+                    // Extra confetti burst
+                    for (let i = 0; i < 100; i++) {
+                        confetti.push(new Confetto());
+                    }
+                }
+            } else {
+                konamiIndex = 0;
+            }
+        });
+        
+        // Dance mode on double click
+        document.addEventListener('dblclick', () => {
+            document.body.classList.toggle('dancing');
+            setTimeout(() => document.body.classList.remove('dancing'), 3000);
+        });
+        
+        // Add hover sound effect (visual instead)
+        document.querySelectorAll('.stat-card, .testimonial, .award-card').forEach(el => {
+            el.addEventListener('mouseenter', () => {
+                el.style.transform += ' scale(1.02)';
+            });
+        });
+    </script>
+</body>
+</html>
